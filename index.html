@@ -1,45 +1,19 @@
 <!doctype html>
-<html lang="pt-BR">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#293636">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="iSnort">
-<link rel="apple-touch-icon" href="./icon.svg">
-<link rel="manifest" href="./manifest.webmanifest">
-<title>iSnort</title>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#052a20"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="iSnort">
+<link rel="apple-touch-icon" href="./icon.svg"><link rel="manifest" href="./manifest.webmanifest"><title>iSnort</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#293636;touch-action:none;font-family:Arial,Helvetica,sans-serif}body{min-height:100svh}.screen{position:relative;width:100%;height:100dvh;background:#293636;overflow:hidden}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}.hint{position:absolute;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom));text-align:center;color:#d7dfdc88;font-size:10px;letter-spacing:.22em;pointer-events:none;transition:opacity .4s}.end{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#f4f5f1;opacity:0;pointer-events:none;transition:opacity .6s}.end.show{opacity:1;pointer-events:auto}.logo{font-size:clamp(48px,15vw,92px);font-weight:700;letter-spacing:-.075em;line-height:1}.tag{font-family:Georgia,serif;font-size:clamp(15px,4vw,22px);text-align:center;line-height:1.25;margin-top:18px}.again{margin-top:34px;border:0;background:transparent;color:#dce4e0aa;font-size:10px;letter-spacing:.2em;padding:12px}
-</style>
-</head>
-<body>
-<main class="screen" id="screen">
-<canvas id="powder"></canvas>
-<div class="hint" id="hint">TOQUE PARA COMEÇAR</div>
-<div class="end" id="end"><div class="logo">iSnort</div><div class="tag">I Can't Believe<br>It's Not Cocaine!</div><button class="again" id="again">REPETIR</button></div>
-</main>
+:root{--green:#052a20}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--green);touch-action:none}body{min-height:100svh;min-height:100dvh;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.stage{position:fixed;inset:0;background:var(--green);overflow:hidden;touch-action:none}canvas{display:block;width:100%;height:100%;touch-action:none}
+</style></head><body><main class="stage" aria-label="iSnort — experiência visual interativa"><canvas id="scene"></canvas></main>
 <script>
-(()=> {
- const canvas=document.getElementById('powder'),ctx=canvas.getContext('2d');
- const hint=document.getElementById('hint'),end=document.getElementById('end'),again=document.getElementById('again');
- const sprite=new Image();sprite.src='./powder-sprite.webp';
- let w=0,h=0,dpr=1,state='idle',progress=[0,0,0],startTime=0,raf=0,erasing=false,scale=1,dx=0,dy=0,lineH=150,erasedDistance=0,lastX=0,lastY=0;
- const timings=[0,650,1300],duration=950;
- function resize(){dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);scale=Math.min(w*.84/760,h*.68/480);dx=(w-760*scale)/2;dy=(h-480*scale)/2;lineH=150*scale;if(state==='ready')drawFull();}
- function drawLine(i,p){const sy=[20,170,320][i],sw=760*p;if(sw<=0)return;ctx.save();ctx.beginPath();ctx.rect(dx,dy+sy*scale,sw*scale,150*scale);ctx.clip();ctx.drawImage(sprite,0,sy,760,150,dx,dy+sy*scale,760*scale,150*scale);ctx.restore();}
- function drawFull(){ctx.clearRect(0,0,w,h);for(let i=0;i<3;i++)drawLine(i,1);}
- function start(){if(state!=='idle')return;erasedDistance=0;state='forming';hint.style.opacity='0';startTime=performance.now();function tick(t){const elapsed=t-startTime;for(let i=0;i<3;i++)progress[i]=Math.max(0,Math.min(1,(elapsed-timings[i])/duration));ctx.clearRect(0,0,w,h);for(let i=0;i<3;i++)drawLine(i,progress[i]);if(elapsed<timings[2]+duration+100){raf=requestAnimationFrame(tick)}else{state='ready';hint.textContent='DESLIZE SOBRE AS LINHAS';hint.style.opacity='1';}}raf=requestAnimationFrame(tick);}
- function eraseAt(x,y){if(state!=='ready'&&state!=='erasing')return;state='erasing';ctx.save();ctx.globalCompositeOperation='destination-out';const r=Math.max(25,Math.min(44,w*.095));const g=ctx.createRadialGradient(x,y,2,x,y,r);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.68,'rgba(0,0,0,.98)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.restore();if(!erasing){erasing=true;hint.style.opacity='0';} }
- function finish(){state='done';end.classList.add('show');}
- function reset(){cancelAnimationFrame(raf);ctx.clearRect(0,0,w,h);state='idle';progress=[0,0,0];erasing=false;erasedDistance=0;end.classList.remove('show');hint.textContent='TOQUE PARA COMEÇAR';hint.style.opacity='1';}
- function down(e){if(state==='idle'){start();return;}if(state==='ready'||state==='erasing'){canvas.setPointerCapture?.(e.pointerId);lastX=e.clientX;lastY=e.clientY;eraseAt(e.clientX,e.clientY);}}
- function move(e){if((e.buttons||e.pressure>0)&&(state==='ready'||state==='erasing')){erasedDistance+=Math.hypot(e.clientX-lastX,e.clientY-lastY);lastX=e.clientX;lastY=e.clientY;eraseAt(e.clientX,e.clientY);}}
- function up(){if(state==='erasing'&&erasedDistance>w*1.35)finish();}
- canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointermove',move);canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);again.addEventListener('click',reset);addEventListener('resize',resize);
- sprite.onload=()=>{resize();reset();};sprite.onerror=()=>{hint.textContent='Não foi possível carregar a textura';};
- if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
-})();
-</script>
-</body></html>
+(()=>{const canvas=document.getElementById('scene'),ctx=canvas.getContext('2d',{alpha:false});const logo=new Image(),lines=new Image();logo.src='./is-powder.webp';lines.src='./three-lines.webp';const GREEN='#052a20';let W=0,H=0,D=1,phase='logo',fade=0,drag=false,erased=0,raf=0,last={x:0,y:0};
+function fit(img,maxW,maxH){const s=Math.min(maxW/img.width,maxH/img.height);return{w:img.width*s,h:img.height*s,x:(W-img.width*s)/2,y:(H-img.height*s)/2}}
+function paint(){ctx.fillStyle=GREEN;ctx.fillRect(0,0,W,H);if(phase==='logo'){if(logo.complete&&logo.naturalWidth){const r=fit(logo,W*.98,H*.82);ctx.drawImage(logo,r.x,r.y,r.w,r.h)}}else if(phase==='transition'){if(logo.complete&&logo.naturalWidth){const r=fit(logo,W*.98,H*.82);ctx.globalAlpha=1-fade;ctx.drawImage(logo,r.x,r.y,r.w,r.h)}if(lines.complete&&lines.naturalWidth){const r=fit(lines,W*.98,H*.72);ctx.globalAlpha=fade;ctx.drawImage(lines,r.x,r.y,r.w,r.h)}ctx.globalAlpha=1}else if(phase==='lines'||phase==='wipe'){if(lines.complete&&lines.naturalWidth){const r=fit(lines,W*.98,H*.72);ctx.drawImage(lines,r.x,r.y,r.w,r.h)}}}
+function resize(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=Math.round(W*D);canvas.height=Math.round(H*D);ctx.setTransform(D,0,0,D,0,0);paint()}
+function transition(){if(phase!=='logo')return;phase='transition';fade=0;const start=performance.now();function step(t){fade=Math.min(1,(t-start)/1250);paint();if(fade<1)raf=requestAnimationFrame(step);else{phase='lines';paint()}}raf=requestAnimationFrame(step)}
+function erase(x,y){if(phase!=='lines'&&phase!=='wipe')return;phase='wipe';ctx.save();ctx.globalCompositeOperation='destination-out';const radius=Math.max(30,Math.min(48,W*.095));const g=ctx.createRadialGradient(x,y,2,x,y,radius);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.72,'rgba(0,0,0,.98)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);ctx.fill();ctx.restore();erased++;if(erased>90)phase='done'}
+function down(e){e.preventDefault();if(phase==='logo'){transition();return}if(phase==='done'){phase='logo';erased=0;paint();return}if(phase==='lines'||phase==='wipe'){drag=true;last={x:e.clientX,y:e.clientY};canvas.setPointerCapture?.(e.pointerId);erase(e.clientX,e.clientY)}}
+function move(e){if(!drag)return;const dx=e.clientX-last.x,dy=e.clientY-last.y;if(Math.hypot(dx,dy)>5){erase(e.clientX,e.clientY);last={x:e.clientX,y:e.clientY}}}
+function up(){drag=false}canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointermove',move);canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);addEventListener('resize',resize);logo.onload=paint;lines.onload=paint;resize();if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{})})();
+</script></body></html>
