@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs><radialGradient id="bg" cx="50%" cy="45%" r="75%"><stop stop-color="#12372e"/><stop offset="1" stop-color="#071e19"/></radialGradient><filter id="grain" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="8" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="7" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation=".35"/></filter></defs>
+<rect width="512" height="512" rx="0" fill="url(#bg)"/>
+<g fill="#f7f7f2" filter="url(#grain)" font-family="Arial,Helvetica,sans-serif" font-weight="900"><text x="91" y="345" font-size="245">i</text><text x="188" y="345" font-size="285">S</text></g>
+<g fill="#f7f7f2" opacity=".9"><circle cx="110" cy="128" r="2.8"/><circle cx="153" cy="384" r="2.2"/><circle cx="375" cy="124" r="3"/><circle cx="420" cy="343" r="2.4"/><circle cx="75" cy="292" r="2"/><circle cx="448" cy="228" r="1.8"/><circle cx="245" cy="105" r="2.3"/><circle cx="315" cy="420" r="2.6"/></g>
+</svg>
