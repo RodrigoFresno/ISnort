@@ -20,30 +20,60 @@ function drawMovingDust(t){background(ctx);const e=ease(t),frontX=-W*.12+(W*1.24
  // airborne grains: independent positions and irregular sizes, without a sweeping stripe
  for(let i=0;i<230;i++){const seed=i+Math.floor(t*720)*.31,qx=rand(seed+1),qy=rand(seed+31),x=frontX+(qx-.5)*W*.42,y=H*(.18+qy*.64)+(rand(seed+63)-.5)*H*.025,rad=.55+Math.pow(rand(seed+4),2)*3.1;ctx.fillStyle='rgba(225,218,198,'+(.10+rand(seed+9)*.25)+')';ctx.beginPath();ctx.ellipse(x,y,rad*(.55+rand(seed+12)*1.25),rad*(.45+rand(seed+15)*.9),rand(seed+19)*Math.PI,0,Math.PI*2);ctx.fill()}}
 function drawFinalLayer(){background(lctx);
- // three loose, uneven powder ridges: density varies in clumps instead of forming clean dotted rows
+ // Flour-like powder: a continuous matte body with a broken, soft silhouette.
  for(let lane=0;lane<3;lane++){
-  const cy=H*(.34+lane*.16),base=lane*1703;
-  // soft contact shadow gives the grains a little depth
-  const shadow=lctx.createLinearGradient(0,cy-H*.025,0,cy+H*.035);shadow.addColorStop(0,'rgba(0,0,0,0)');shadow.addColorStop(.5,'rgba(5,10,9,.18)');shadow.addColorStop(1,'rgba(0,0,0,0)');
-  lctx.fillStyle=shadow;lctx.fillRect(W*.06,cy-H*.03,W*.88,H*.07);
-  for(let i=0;i<1550;i++){
-   const seed=base+i*13.37,cluster=Math.floor(rand(seed+1)*17),center=(cluster+.5)/17;
-   const x=W*(.07+center*.86)+(rand(seed+2)+rand(seed+3)-1)*W*.052;
-   const envelope=.014+rand(seed+4)*.018,wide=(rand(seed+5)+rand(seed+6)-1)*envelope;
-   const mound=H*(.014+rand(seed+7)*.035),y=cy+wide*H+(rand(seed+8)-.5)*mound*2;
-   const size=.45+Math.pow(rand(seed+9),2.25)*3.8,stretch=.55+rand(seed+10)*1.65,angle=(rand(seed+11)-.5)*2.8;
-   const shade=rand(seed+12),alpha=.34+rand(seed+13)*.56;
-   lctx.fillStyle=shade>.82?'rgba(255,249,232,'+alpha+')':shade<.18?'rgba(170,164,148,'+(alpha*.48)+')':'rgba(224,218,199,'+alpha+')';
-   lctx.beginPath();lctx.ellipse(x,y,size*stretch,size*(.42+rand(seed+14)*.85),angle,0,Math.PI*2);lctx.fill();
+  const cy=H*(.34+lane*.16),seedBase=lane*8191;
+  const left=W*.075,right=W*.925,steps=180,top=[],bottom=[];
+  // Slowly changing envelope makes the ridge lumpy, never a clean geometric line.
+  for(let j=0;j<=steps;j++){
+   const u=j/steps,x=left+(right-left)*u;
+   const n1=Math.sin(u*31+lane*2.1)*.25+Math.sin(u*79+lane*4.7)*.12;
+   const n2=Math.sin(u*13+lane*1.7)*.32+Math.sin(u*53+lane*3.3)*.13;
+   const peak=Math.pow(Math.max(0,Math.sin(u*Math.PI)),.48);
+   const half=H*(.010+peak*(.012+(.5+n1*.5)*.019));
+   top.push({x,y:cy-half*(.66+n2*.22)});
+   bottom.push({x,y:cy+half*(.52+n2*.25)});
   }
-  // sparse grains thrown outside the ridge, with much wider spacing and mixed sizes
-  for(let i=0;i<230;i++){
-   const seed=base+9000+i*9.71,x=W*(.045+rand(seed+1)*.91),y=cy+(rand(seed+2)-.5)*H*(.12+rand(seed+3)*.10),size=.35+Math.pow(rand(seed+4),2)*2.6;
-   lctx.fillStyle='rgba(226,220,202,'+(.20+rand(seed+5)*.52)+')';lctx.beginPath();lctx.ellipse(x,y,size*(.65+rand(seed+6)),size*(.45+rand(seed+7)),rand(seed+8)*3,0,Math.PI*2);lctx.fill();
+  lctx.save();
+  lctx.shadowColor='rgba(0,0,0,.24)';lctx.shadowBlur=H*.012;lctx.shadowOffsetY=H*.008;
+  lctx.beginPath();lctx.moveTo(top[0].x,top[0].y);
+  for(const p of top)lctx.lineTo(p.x,p.y);
+  for(let j=bottom.length-1;j>=0;j--)lctx.lineTo(bottom[j].x,bottom[j].y);
+  lctx.closePath();
+  const body=lctx.createLinearGradient(0,cy-H*.04,0,cy+H*.04);
+  body.addColorStop(0,'#d8d2c3');body.addColorStop(.24,'#eee9dc');body.addColorStop(.62,'#e5dfd1');body.addColorStop(1,'#bdb7a9');
+  lctx.fillStyle=body;lctx.fill();lctx.restore();
+
+  // Powder surface: thousands of extremely fine, low-contrast flecks.
+  for(let i=0;i<10500;i++){
+   const s=seedBase+i*7.173,u=rand(s+1),x=left+u*(right-left);
+   const idx=Math.min(steps,Math.floor(u*steps)),edgeTop=top[idx].y,edgeBottom=bottom[idx].y;
+   const y=edgeTop+rand(s+2)*(edgeBottom-edgeTop);
+   const r=.18+Math.pow(rand(s+3),2.8)*1.25;
+   const tone=rand(s+4),alpha=.10+rand(s+5)*.23;
+   lctx.fillStyle=tone>.72?'rgba(255,252,242,'+alpha+')':tone<.18?'rgba(117,111,98,'+(alpha*.42)+')':'rgba(183,176,160,'+alpha+')';
+   lctx.beginPath();lctx.arc(x,y,r,0,Math.PI*2);lctx.fill();
+  }
+  // Small compacted flour clumps and broken crumbs, never evenly spaced.
+  for(let i=0;i<260;i++){
+   const s=seedBase+20000+i*11.31,u=rand(s+1),idx=Math.min(steps,Math.floor(u*steps));
+   const x=left+u*(right-left),y=top[idx].y+rand(s+2)*(bottom[idx].y-top[idx].y);
+   const r=.45+Math.pow(rand(s+3),2)*2.0;
+   lctx.fillStyle=rand(s+4)>.45?'rgba(246,242,230,.52)':'rgba(151,145,131,.25)';
+   lctx.beginPath();lctx.ellipse(x,y,r*(.8+rand(s+5)),r*(.35+rand(s+6)*.65),rand(s+7)*Math.PI,0,Math.PI*2);lctx.fill();
+  }
+  // A faint halo of loose flour dust around the ridge.
+  for(let i=0;i<520;i++){
+   const s=seedBase+30000+i*5.91,u=rand(s+1),idx=Math.min(steps,Math.floor(u*steps));
+   const x=left+u*(right-left),side=rand(s+2)>.5?1:-1;
+   const y=(side>0?top[idx].y:bottom[idx].y)+side*rand(s+3)*H*.025;
+   const r=.25+rand(s+4)*1.15;
+   lctx.fillStyle='rgba(222,216,201,'+(.08+rand(s+5)*.22)+')';
+   lctx.beginPath();lctx.arc(x,y,r,0,Math.PI*2);lctx.fill();
   }
  }
- // retain a trace of the original source grains, but break the perfect pixel alignment
- for(const p of particles){if(p.seed>.62)continue;const x=p.tx+(rand(p.seed*331)-.5)*5,y=p.ty+(rand(p.seed*337)-.5)*4,z=Math.max(.45,p.sz*.55);lctx.fillStyle='rgba('+p.r+','+p.g+','+p.b+',.55)';lctx.beginPath();lctx.ellipse(x,y,z*(.7+rand(p.seed*339)),z*(.45+rand(p.seed*341)),p.seed*4,0,Math.PI*2);lctx.fill()}
+ // A few source-image particles remain to keep the original transition connected.
+ for(const p of particles){if(p.seed>.62)continue;const x=p.tx+(rand(p.seed*331)-.5)*4,y=p.ty+(rand(p.seed*337)-.5)*3,z=Math.max(.35,p.sz*.38);lctx.fillStyle='rgba('+p.r+','+p.g+','+p.b+',.28)';lctx.beginPath();lctx.arc(x,y,z,0,Math.PI*2);lctx.fill()}
 }
 function renderLayer(){background(ctx);ctx.drawImage(layer,0,0,W,H)}
 function morph(){phase='morph';particles=buildParticles();const start=performance.now(),duration=3900;function frame(now){const t=Math.min(1,(now-start)/duration);drawMovingDust(t);if(t<1)raf=requestAnimationFrame(frame);else{phase='lines';drawFinalLayer();renderLayer()}}raf=requestAnimationFrame(frame)}
