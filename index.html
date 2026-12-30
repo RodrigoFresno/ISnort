@@ -56,7 +56,7 @@ function drawFinalLayer(){background(lctx);
  }
 }
 function renderLayer(){background(ctx);ctx.drawImage(layer,0,0,W,H)}
-function morph(){phase='morph';particles=buildParticles();const start=performance.now(),duration=3900;function frame(now){const t=Math.min(1,(now-start)/duration);drawMovingDust(t);if(t<1)raf=requestAnimationFrame(frame);else{phase='lines';drawFinalLayer();renderLayer()}}raf=requestAnimationFrame(frame)}
+function morph(){phase='morph';drawFinalLayer();const start=performance.now(),duration=1500;function frame(now){const t=Math.min(1,(now-start)/duration);renderIntro();ctx.save();ctx.globalAlpha=ease(t);ctx.drawImage(layer,0,0,W,H);ctx.restore();if(t<1)raf=requestAnimationFrame(frame);else{phase='lines';renderLayer()}}raf=requestAnimationFrame(frame)}
 function erase(x,y){if(phase!=='lines'&&phase!=='wipe')return;phase='wipe';const radius=Math.max(34,Math.min(58,W*.045));lctx.save();lctx.globalCompositeOperation='destination-out';const g=lctx.createRadialGradient(x,y,1,x,y,radius);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.58,'rgba(0,0,0,.96)');g.addColorStop(1,'rgba(0,0,0,0)');lctx.fillStyle=g;lctx.beginPath();lctx.arc(x,y,radius,0,Math.PI*2);lctx.fill();lctx.restore();renderLayer();if(!layerHasPowder())phase='done'}
 function layerHasPowder(){const data=lctx.getImageData(0,0,layer.width,layer.height).data;let count=0;for(let i=3;i<data.length;i+=160)if(data[i]>20)count++;return count>4}
 function point(e){if(innerHeight>innerWidth)return{x:e.clientY,y:innerWidth-e.clientX};return{x:e.clientX,y:e.clientY}}
