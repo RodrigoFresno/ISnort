@@ -1,8 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520">
-<defs><filter id="powder" x="-12%" y="-40%" width="124%" height="180%"><feTurbulence type="fractalNoise" baseFrequency=".025 .22" numOctaves="3" seed="31" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="15" result="r"/><feGaussianBlur in="r" stdDeviation="1.2"/></filter><filter id="grain" x="-25%" y="-60%" width="150%" height="220%"><feTurbulence type="fractalNoise" baseFrequency=".12" numOctaves="2" seed="9"/><feDisplacementMap in="SourceGraphic" scale="8"/></filter></defs>
-<g fill="#f8f8f3" filter="url(#powder)"><path d="M145 150 C300 139 455 157 610 148 S900 140 1055 151 L1055 169 C880 181 700 163 545 173 S280 179 145 168Z"/><path d="M145 249 C300 237 455 256 610 247 S900 239 1055 250 L1055 269 C880 280 700 263 545 272 S280 279 145 267Z"/><path d="M145 348 C300 337 455 355 610 346 S900 338 1055 349 L1055 368 C880 380 700 362 545 371 S280 378 145 366Z"/></g>
-<g fill="#f8f8f3" opacity=".95" filter="url(#grain)">
-<circle cx="125" cy="143" r="6"/><circle cx="185" cy="177" r="4"/><circle cx="255" cy="129" r="4"/><circle cx="345" cy="182" r="5"/><circle cx="455" cy="132" r="4"/><circle cx="565" cy="181" r="6"/><circle cx="685" cy="128" r="4"/><circle cx="785" cy="178" r="5"/><circle cx="900" cy="131" r="4"/><circle cx="1068" cy="164" r="6"/>
-<circle cx="128" cy="239" r="5"/><circle cx="230" cy="279" r="4"/><circle cx="370" cy="230" r="5"/><circle cx="485" cy="280" r="4"/><circle cx="625" cy="230" r="5"/><circle cx="740" cy="278" r="4"/><circle cx="875" cy="229" r="5"/><circle cx="1065" cy="263" r="5"/>
-<circle cx="128" cy="337" r="5"/><circle cx="240" cy="379" r="4"/><circle cx="365" cy="330" r="5"/><circle cx="480" cy="379" r="4"/><circle cx="620" cy="330" r="5"/><circle cx="750" cy="379" r="4"/><circle cx="890" cy="330" r="5"/><circle cx="1065" cy="360" r="5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 620">
+<defs>
+ <filter id="powder" x="-14%" y="-55%" width="128%" height="210%">
+  <feTurbulence type="fractalNoise" baseFrequency=".018 .2" numOctaves="4" seed="37" result="n"/>
+  <feDisplacementMap in="SourceGraphic" in2="n" scale="12" result="rough"/>
+  <feTurbulence type="fractalNoise" baseFrequency=".24" numOctaves="3" seed="18" result="g"/>
+  <feComposite in="g" in2="rough" operator="in" result="grain"/>
+  <feBlend in="rough" in2="grain" mode="screen"/>
+ </filter>
+</defs>
+<rect width="1400" height="620" fill="#052a20"/>
+<g fill="#f7f7f1" filter="url(#powder)">
+ <path d="M145 155 C330 138 485 165 650 151 S1015 139 1255 153 L1255 179 C1050 192 865 168 650 183 S340 190 145 178Z"/>
+ <path d="M145 295 C330 278 485 305 650 291 S1015 279 1255 293 L1255 319 C1050 332 865 308 650 323 S340 330 145 318Z"/>
+ <path d="M145 435 C330 418 485 445 650 431 S1015 419 1255 433 L1255 459 C1050 472 865 448 650 463 S340 470 145 458Z"/>
+</g>
+<g fill="#f8f8f3">
+ <circle cx="124" cy="150" r="6"/><circle cx="183" cy="188" r="4"/><circle cx="257" cy="131" r="5"/><circle cx="350" cy="190" r="4"/><circle cx="462" cy="137" r="5"/><circle cx="565" cy="188" r="6"/><circle cx="685" cy="128" r="4"/><circle cx="792" cy="188" r="5"/><circle cx="908" cy="133" r="4"/><circle cx="1080" cy="190" r="5"/><circle cx="1267" cy="163" r="6"/>
+ <circle cx="128" cy="289" r="5"/><circle cx="230" cy="327" r="4"/><circle cx="370" cy="279" r="5"/><circle cx="485" cy="329" r="4"/><circle cx="625" cy="279" r="5"/><circle cx="740" cy="328" r="4"/><circle cx="875" cy="278" r="5"/><circle cx="1005" cy="330" r="4"/><circle cx="1150" cy="280" r="5"/><circle cx="1265" cy="305" r="5"/>
+ <circle cx="128" cy="429" r="5"/><circle cx="240" cy="469" r="4"/><circle cx="365" cy="419" r="5"/><circle cx="480" cy="469" r="4"/><circle cx="620" cy="419" r="5"/><circle cx="750" cy="469" r="4"/><circle cx="890" cy="419" r="5"/><circle cx="1020" cy="469" r="4"/><circle cx="1160" cy="420" r="5"/><circle cx="1268" cy="445" r="5"/>
 </g></svg>
