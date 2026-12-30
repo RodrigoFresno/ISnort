@@ -1,17 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 620">
 <defs>
-<filter id="powder" x="-15%" y="-25%" width="130%" height="150%">
-<feTurbulence type="fractalNoise" baseFrequency=".035 .19" numOctaves="3" seed="17" result="noise"/>
-<feDisplacementMap in="SourceGraphic" in2="noise" scale="17" xChannelSelector="R" yChannelSelector="G" result="rough"/>
-<feTurbulence type="fractalNoise" baseFrequency=".16" numOctaves="2" seed="8" result="grain"/>
-<feComposite in="grain" in2="rough" operator="in" result="texture"/>
-<feBlend in="rough" in2="texture" mode="screen"/>
-</filter>
-<filter id="dust" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence baseFrequency=".07" numOctaves="2" seed="22"/><feDisplacementMap in="SourceGraphic" scale="12"/><feGaussianBlur stdDeviation=".45"/></filter>
+ <filter id="powder" x="-18%" y="-28%" width="136%" height="156%">
+  <feTurbulence type="fractalNoise" baseFrequency=".018 .11" numOctaves="4" seed="23" result="cloud"/>
+  <feDisplacementMap in="SourceGraphic" in2="cloud" scale="10" xChannelSelector="R" yChannelSelector="G" result="edge"/>
+  <feTurbulence type="fractalNoise" baseFrequency=".23 .31" numOctaves="3" seed="41" result="grain"/>
+  <feComposite in="grain" in2="edge" operator="in" result="granules"/>
+  <feBlend in="edge" in2="granules" mode="screen" result="rough"/>
+  <feGaussianBlur in="rough" stdDeviation=".55" result="soft"/>
+  <feMerge><feMergeNode in="soft"/><feMergeNode in="rough"/></feMerge>
+ </filter>
+ <filter id="crumb"><feTurbulence type="fractalNoise" baseFrequency=".15" numOctaves="2" seed="13" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3"/></filter>
 </defs>
-<g fill="#f8f8f3" filter="url(#powder)" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="260" letter-spacing="-12">
-<text x="92" y="340">iSnort</text>
+<rect width="1400" height="620" fill="#052a20"/>
+<g fill="#f7f7f1" filter="url(#powder)" font-family="Arial,Helvetica,sans-serif" font-size="290" font-weight="900" letter-spacing="-9">
+ <text x="125" y="390">iSnort</text>
 </g>
-<g fill="#f8f8f3" filter="url(#dust)">
-<circle cx="95" cy="135" r="7"/><circle cx="137" cy="110" r="4"/><circle cx="182" cy="386" r="6"/><circle cx="245" cy="92" r="5"/><circle cx="316" cy="392" r="4"/><circle cx="420" cy="105" r="6"/><circle cx="510" cy="403" r="5"/><circle cx="620" cy="94" r="4"/><circle cx="712" cy="402" r="7"/><circle cx="830" cy="115" r="5"/><circle cx="925" cy="388" r="5"/><circle cx="1040" cy="108" r="6"/><circle cx="1110" cy="345" r="4"/>
-</g></svg>
+<g fill="#f8f8f3" filter="url(#crumb)">
+ <circle cx="106" cy="238" r="5"/><circle cx="155" cy="180" r="3"/><circle cx="194" cy="435" r="5"/><circle cx="240" cy="152" r="4"/><circle cx="301" cy="468" r="3"/><circle cx="356" cy="129" r="5"/><circle cx="418" cy="456" r="4"/><circle cx="475" cy="148" r="3"/><circle cx="538" cy="493" r="5"/><circle cx="603" cy="130" r="4"/><circle cx="671" cy="474" r="3"/><circle cx="738" cy="155" r="5"/><circle cx="802" cy="490" r="4"/><circle cx="872" cy="132" r="3"/><circle cx="931" cy="464" r="5"/><circle cx="1002" cy="153" r="4"/><circle cx="1075" cy="482" r="3"/><circle cx="1137" cy="177" r="5"/><circle cx="1202" cy="443" r="4"/><circle cx="1280" cy="241" r="5"/>
+ <circle cx="76" cy="331" r="2"/><circle cx="134" cy="485" r="2"/><circle cx="270" cy="105" r="2"/><circle cx="390" cy="508" r="2"/><circle cx="515" cy="103" r="2"/><circle cx="660" cy="526" r="2"/><circle cx="795" cy="95" r="2"/><circle cx="944" cy="522" r="2"/><circle cx="1090" cy="104" r="2"/><circle cx="1240" cy="493" r="2"/><circle cx="1320" cy="337" r="2"/>
+</g>
+</svg>
