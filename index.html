@@ -10,7 +10,7 @@
 (()=>{const stage=document.getElementById('stage'),canvas=document.getElementById('screen'),ctx=canvas.getContext('2d',{alpha:false});const image=new Image();image.src='./powder.webp';let W=0,H=0,D=1,rect=null,phase='intro',particles=[],dust=[],layer=document.createElement('canvas'),lctx=layer.getContext('2d'),drag=false,last=null,raf=0,started=false;
 const bg='#1b2b2b',rand=(n)=>{let x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
 function dimensions(){const portrait=innerHeight>innerWidth;stage.classList.toggle('portrait',portrait);W=portrait?innerHeight:innerWidth;H=portrait?innerWidth:innerHeight}
-const crop={x:0,y:170,w:1536,h:690};function layout(){const s=Math.min(W*.96/crop.w,H*.88/crop.h);const w=crop.w*s,h=crop.h*s;return{x:(W-w)/2,y:(H-h)/2,w,h}}
+const crop={x:0,y:0,w:384,h:248};function layout(){const s=Math.min(W*.96/crop.w,H*.88/crop.h);const w=crop.w*s,h=crop.h*s;return{x:(W-w)/2,y:(H-h)/2,w,h}}
 function resize(){dimensions();D=Math.min(devicePixelRatio||1,2);canvas.width=layer.width=Math.round(W*D);canvas.height=layer.height=Math.round(H*D);ctx.setTransform(D,0,0,D,0,0);lctx.setTransform(D,0,0,D,0,0);if(image.complete&&image.naturalWidth){rect=layout();if(phase==='intro')renderIntro()}}
 function background(c){c.fillStyle=bg;c.fillRect(0,0,W,H)}
 function renderIntro(){background(ctx);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(image,crop.x,crop.y,crop.w,crop.h,rect.x,rect.y,rect.w,rect.h)}
