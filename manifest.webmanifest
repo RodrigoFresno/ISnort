@@ -1,13 +1,1 @@
-{
-  "name": "iSnort",
-  "short_name": "iSnort",
-  "start_url": "./",
-  "scope": "./",
-  "display": "standalone",
-  "background_color": "#09251f",
-  "theme_color": "#09251f",
-  "orientation": "portrait",
-  "icons": [
-    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
-  ]
-}
+{"name":"iSnort","short_name":"iSnort","start_url":"./","scope":"./","display":"standalone","background_color":"#052a20","theme_color":"#052a20","orientation":"portrait","icons":[{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
