@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#09251f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="iSnort">
+<link rel="apple-touch-icon" href="./icon.svg">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>iSnort</title>
+<style>
+:root{color-scheme:dark;--green:#09251f;--white:#f7f7f3}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--green);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;touch-action:none}
+body{min-height:100svh}
+.app{position:relative;width:100%;height:100svh;height:100dvh;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,#12372e 0%,#0b2b23 52%,#071e19 100%);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#scene{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 22px calc(28px + env(safe-area-inset-bottom));pointer-events:none;transition:opacity .25s}
+.message{color:#e6eee9;text-align:center;font-size:13px;line-height:1.45;letter-spacing:.02em;text-shadow:0 2px 14px #0009;max-width:280px;min-height:20px}
+.actions{display:flex;gap:10px;margin-top:14px;pointer-events:auto}
+button{appearance:none;border:1px solid #d5e4dc44;background:#0a211bd9;color:#f4f8f5;border-radius:999px;padding:11px 19px;font-size:12px;font-weight:650;letter-spacing:.04em;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+button.primary{background:#e8f0eb;color:#10251e;border-color:#fff}
+button:active{transform:scale(.97)}
+.hidden{opacity:0;pointer-events:none}
+.brand{position:absolute;top:calc(16px + env(safe-area-inset-top));left:0;right:0;text-align:center;color:#dbe9e1aa;font-size:10px;letter-spacing:.3em;font-weight:700;pointer-events:none}
+#status{position:absolute;top:calc(42px + env(safe-area-inset-top));left:0;right:0;text-align:center;color:#dbe9e188;font-size:9px;letter-spacing:.18em;pointer-events:none}
+</style>
+</head>
+<body>
+<main class="app">
+<canvas id="scene" aria-label="Animação visual interativa"></canvas>
+<div class="brand">iSnort</div>
+<div id="status">TOQUE PARA COMEÇAR</div>
+<div class="overlay" id="overlay">
+<div class="message" id="message">Toque para iniciar a brincadeira.</div>
+<div class="actions"><button class="primary" id="start">Começar</button><button id="reset">Reiniciar</button></div>
+</div>
+</main>
+<script>
+(()=> {
+ const canvas=document.getElementById('scene'),ctx=canvas.getContext('2d',{alpha:true});
+ const overlay=document.getElementById('overlay'),message=document.getElementById('message'),status=document.getElementById('status');
+ const startBtn=document.getElementById('start'),resetBtn=document.getElementById('reset');
+ let w=0,h=0,dpr=1,phase='idle',lines=[],erase=false,startedAt=0,raf=0;
+ const rand=(a,b)=>a+Math.random()*(b-a);
+ function resize(){dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);if(phase==='ready'||phase==='clearing')drawAll();}
+ function makeLine(y,idx){const pts=[],len=Math.min(w*.68,520),x0=(w-len)/2;const count=Math.round(len*1.7);for(let i=0;i<count;i++){const x=x0+rand(0,len),spread=rand(-5.5,5.5),radius=rand(.45,2.4)*(Math.random()<.08?1.7:1);pts.push({x,y:y+spread,r:radius,a:rand(.45,.98)});}for(let i=0;i<Math.round(len*.08);i++){pts.push({x:rand(x0-12,x0+len+12),y:y+rand(-12,12),r:rand(.35,1.5),a:rand(.25,.8)});}return {pts,y,idx,visible:0};}
+ function drawLine(line,progress=1){const maxX=(w-Math.min(w*.68,520))/2+Math.min(w*.68,520)*progress;for(const p of line.pts){if(p.x>maxX)continue;ctx.globalAlpha=p.a;ctx.fillStyle='#f5f5f0';ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;}
+ function drawAll(){ctx.clearRect(0,0,w,h);for(const l of lines)drawLine(l,l.visible);}
+ function start(){if(phase==='drawing'||phase==='ready'||phase==='clearing')return;cancelAnimationFrame(raf);lines=[];ctx.clearRect(0,0,w,h);phase='drawing';overlay.classList.add('hidden');status.textContent='PREPARANDO';message.textContent='';const spacing=Math.min(34,h*.045),center=h*.47;lines=[makeLine(center-spacing,0),makeLine(center,1),makeLine(center+spacing,2)];startedAt=performance.now();function reveal(now){const elapsed=now-startedAt;lines.forEach((l,i)=>{l.visible=Math.max(0,Math.min(1,(elapsed-i*420)/850));});drawAll();if(elapsed<1900){raf=requestAnimationFrame(reveal)}else{phase='ready';status.textContent='DESLIZE PARA LIMPAR';message.textContent='Deslize o dedo sobre a tela para apagar.';overlay.classList.remove('hidden');}}raf=requestAnimationFrame(reveal);}
+ function reset(){cancelAnimationFrame(raf);phase='idle';erase=false;lines=[];ctx.clearRect(0,0,w,h);status.textContent='TOQUE PARA COMEÇAR';message.textContent='Toque para iniciar a brincadeira.';overlay.classList.remove('hidden');}
+ function eraseAt(x,y){if(phase!=='ready'&&phase!=='clearing')return;phase='clearing';ctx.save();ctx.globalCompositeOperation='destination-out';const g=ctx.createRadialGradient(x,y,3,x,y,34);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.72,'rgba(0,0,0,.92)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,34,0,Math.PI*2);ctx.fill();ctx.restore();status.textContent='';message.textContent='';}
+ function pointerDown(e){if(phase==='idle'){start();return;}if(phase==='ready'||phase==='clearing'){erase=true;canvas.setPointerCapture?.(e.pointerId);eraseAt(e.clientX,e.clientY);}}
+ function pointerMove(e){if(erase)eraseAt(e.clientX,e.clientY);}
+ function pointerUp(){erase=false;}
+ canvas.addEventListener('pointerdown',pointerDown);canvas.addEventListener('pointermove',pointerMove);canvas.addEventListener('pointerup',pointerUp);canvas.addEventListener('pointercancel',pointerUp);
+ startBtn.addEventListener('click',start);resetBtn.addEventListener('click',reset);addEventListener('resize',resize);resize();reset();
+ if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+})();
+</script>
+</body></html>
