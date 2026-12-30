@@ -18,7 +18,53 @@ function buildParticles(){const scan=document.createElement('canvas');scan.width
 function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
 function makeGrainSprite(){const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');const grad=g.createRadialGradient(11,9,1,16,17,15);grad.addColorStop(0,'#fffdf4');grad.addColorStop(.28,'#f2ecdc');grad.addColorStop(.68,'#d8d1c1');grad.addColorStop(1,'rgba(145,137,121,0)');g.fillStyle=grad;g.beginPath();g.arc(16,16,15,0,Math.PI*2);g.fill();return c}const grainSprite=makeGrainSprite();
 function drawMovingDust(t){background(ctx);const e=ease(t);for(const p of particles){const x=p.x+(p.tx-p.x)*e,y=p.y+(p.ty-p.y)*e-Math.sin(t*Math.PI)*H*(.018+p.seed*.045)+Math.sin(t*7+p.phase)*H*.002;const depth=.72+p.seed*.72,size=Math.max(.65,p.sz*depth*(.55+e*.6));ctx.globalAlpha=.92;ctx.drawImage(grainSprite,x-size,y-size,size*2,size*2);if(p.seed>.94){ctx.fillStyle='rgba(255,255,245,.78)';ctx.beginPath();ctx.arc(x-size*.22,y-size*.28,Math.max(.35,size*.12),0,Math.PI*2);ctx.fill()}}ctx.globalAlpha=1}
-function drawFinalLayer(){background(lctx);const total=26000;for(let i=0;i<total;i++){const lane=i%3,u=rand(i*7.31+2),edge=Math.pow(Math.max(0,Math.sin(u*Math.PI)),.55),centerX=W*(.055+u*.89),width=H*(.006+edge*.018),spread=(rand(i*9.17+4)-.5)*width*2.2,clump=Math.pow(rand(i*11.7+8),1.8),x=centerX+(rand(i*3.7)-.5)*W*.009,y=H*(.33+lane*.17)+spread+(rand(i*5.1)-.5)*H*.008,z=rand(i*13.9+5),radius=.35+Math.pow(z,3)*2.1,shade=rand(i*17.1+6);const alpha=.44+rand(i*19.3)*.5;lctx.globalAlpha=alpha;lctx.drawImage(grainSprite,x-radius,y-radius,radius*2,radius*2);if(shade>.86){lctx.fillStyle='rgba(255,255,247,.65)';lctx.beginPath();lctx.arc(x-radius*.22,y-radius*.28,Math.max(.25,radius*.11),0,Math.PI*2);lctx.fill()}}lctx.globalAlpha=1}
+function drawFinalLayer(){
+  background(lctx);
+  // Cada carreira é um pequeno monte contínuo: bordas irregulares, topo claro e sombra lateral.
+  const lanes=[.34,.50,.66],segments=180;
+  for(let lane=0;lane<3;lane++){
+    const cy=H*lanes[lane],upper=[],lower=[];
+    for(let j=0;j<=segments;j++){
+      const u=j/segments,x=W*(.035+u*.93);
+      const envelope=Math.pow(Math.max(0,Math.sin(Math.PI*u)),.48);
+      const wav=(rand(j*31+lane*701)-.5)*H*.003;
+      const width=H*(.004+envelope*(.010+rand(j*17+lane*97)*.009));
+      upper.push([x,cy-width+wav]);lower.push([x,cy+width+wav]);
+    }
+    lctx.beginPath();lctx.moveTo(...upper[0]);for(const p of upper.slice(1))lctx.lineTo(...p);
+    for(let j=lower.length-1;j>=0;j--)lctx.lineTo(...lower[j]);lctx.closePath();
+    const grad=lctx.createLinearGradient(0,cy-H*.03,0,cy+H*.03);
+    grad.addColorStop(0,'rgba(255,253,244,.97)');
+    grad.addColorStop(.25,'rgba(239,233,218,.98)');
+    grad.addColorStop(.62,'rgba(218,210,193,.98)');
+    grad.addColorStop(1,'rgba(126,119,105,.42)');
+    lctx.fillStyle=grad;lctx.shadowColor='rgba(0,0,0,.28)';lctx.shadowBlur=H*.008;lctx.shadowOffsetY=H*.003;lctx.fill();lctx.shadowBlur=0;lctx.shadowOffsetY=0;
+    // Linha de luz quebrada na crista, sem aparência de neve ou brilho plástico.
+    lctx.beginPath();for(let j=0;j<=segments;j++){const p=upper[j];if(j===0)lctx.moveTo(p[0],p[1]+H*.002);else lctx.lineTo(p[0],p[1]+H*.002)}
+    lctx.strokeStyle='rgba(255,255,245,.42)';lctx.lineWidth=Math.max(.7,H*.0015);lctx.stroke();
+  }
+  // Grãos finíssimos e pequenos acúmulos dão textura de farinha de trigo.
+  for(let i=0;i<34000;i++){
+    const lane=i%3,u=rand(i*7.31+2),env=Math.pow(Math.max(0,Math.sin(Math.PI*u)),.48);
+    const cx=W*(.035+u*.93),cy=H*lanes[lane];
+    const spread=H*(.004+env*.021),x=cx+(rand(i*9.17+4)-.5)*W*.012;
+    const y=cy+(rand(i*11.7+8)-.5)*spread*2;
+    const z=rand(i*13.9+5),rx=.22+Math.pow(z,2.5)*1.35,ry=rx*(.45+rand(i*17.1+6)*.65);
+    lctx.globalAlpha=.28+rand(i*19.3)*.58;
+    lctx.fillStyle=rand(i*23.7)>.48?'#f4eedf':'#cfc7b6';
+    lctx.beginPath();lctx.ellipse(x,y,rx,ry,rand(i*29.1)*.7,0,Math.PI*2);lctx.fill();
+  }
+  // Pequenos grumos irregulares, misturados à farinha fina.
+  for(let i=0;i<850;i++){
+    const lane=i%3,u=rand(i*41+3),env=Math.pow(Math.max(0,Math.sin(Math.PI*u)),.5);
+    const x=W*(.035+u*.93)+(rand(i*43)-.5)*W*.01;
+    const y=H*lanes[lane]+(rand(i*47)-.5)*H*(.008+env*.025);
+    const r=H*(.0007+rand(i*53)*.0022);
+    lctx.globalAlpha=.45+rand(i*59)*.4;lctx.fillStyle='#e8e1d2';
+    lctx.beginPath();lctx.ellipse(x,y,r*1.8,r,rand(i*61),0,Math.PI*2);lctx.fill();
+  }
+  lctx.globalAlpha=1;
+}
 function renderLayer(){background(ctx);ctx.drawImage(layer,0,0,W,H)}
 function morph(){phase='morph';particles=buildParticles();const start=performance.now(),duration=1900;function frame(now){const t=Math.min(1,(now-start)/duration);drawMovingDust(t);if(t<1)raf=requestAnimationFrame(frame);else{phase='lines';renderLayer()}}raf=requestAnimationFrame(frame)}
 function erase(x,y){if(phase!=='lines'&&phase!=='wipe')return;phase='wipe';const radius=Math.max(34,Math.min(58,W*.045));lctx.save();lctx.globalCompositeOperation='destination-out';const g=lctx.createRadialGradient(x,y,1,x,y,radius);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.58,'rgba(0,0,0,.96)');g.addColorStop(1,'rgba(0,0,0,0)');lctx.fillStyle=g;lctx.beginPath();lctx.arc(x,y,radius,0,Math.PI*2);lctx.fill();lctx.restore();renderLayer();if(!layerHasPowder())phase='done'}
