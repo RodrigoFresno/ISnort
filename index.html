@@ -4,10 +4,10 @@
 <meta name="theme-color" content="#1b2b2b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="iSnort">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon.svg"><title>iSnort</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#1b2b2b;touch-action:none}body{-webkit-user-select:none;user-select:none}.stage{position:fixed;inset:0;background:#1b2b2b;overflow:hidden}.stage.portrait{width:100dvh;height:100vw;inset:0 auto auto 0;transform-origin:top left;transform:rotate(90deg) translateY(-100%)}canvas{display:block;width:100%;height:100%;touch-action:none}
-</style></head><body><main class="stage" id="stage"><canvas id="screen"></canvas></main>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#1b2b2b;touch-action:none}body{-webkit-user-select:none;user-select:none}.stage{position:fixed;inset:0;background:#1b2b2b;overflow:hidden}.stage.portrait{width:100dvh;height:100vw;inset:0 auto auto 0;transform-origin:top left;transform:rotate(90deg) translateY(-100%)}canvas{display:block;width:100%;height:100%;touch-action:none}#mode{position:absolute;right:22px;bottom:22px;z-index:5;border:1px solid rgba(255,255,255,.35);border-radius:30px;padding:13px 22px;background:rgba(235,229,214,.94);color:#242a27;font:700 13px system-ui;letter-spacing:1.2px;box-shadow:0 5px 22px #0005}#mode[hidden]{display:none}
+</style></head><body><main class="stage" id="stage"><canvas id="screen"></canvas><button id="mode" hidden>ASPIRAR</button></main>
 <script>
-(()=>{const stage=document.getElementById('stage'),canvas=document.getElementById('screen'),ctx=canvas.getContext('2d',{alpha:false});const image=new Image();image.src='./powder.webp';let W=0,H=0,D=1,rect=null,phase='intro',particles=[],dust=[],layer=document.createElement('canvas'),lctx=layer.getContext('2d'),drag=false,last=null,raf=0,started=false;
+(()=>{const stage=document.getElementById('stage'),canvas=document.getElementById('screen'),ctx=canvas.getContext('2d',{alpha:false}),mode=document.getElementById('mode');const image=new Image();image.src='./powder.webp';let W=0,H=0,D=1,rect=null,phase='intro',particles=[],dust=[],layer=document.createElement('canvas'),lctx=layer.getContext('2d'),drag=false,last=null,raf=0,started=false,grainId=0;
 const bg='#1b2b2b',rand=(n)=>{let x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
 function dimensions(){const portrait=innerHeight>innerWidth;stage.classList.toggle('portrait',portrait);W=portrait?innerHeight:innerWidth;H=portrait?innerWidth:innerHeight}
 const crop={x:0,y:0,w:384,h:248};function layout(){const s=Math.min(W*.96/crop.w,H*.88/crop.h);const w=crop.w*s,h=crop.h*s;return{x:(W-w)/2,y:(H-h)/2,w,h}}
@@ -18,62 +18,49 @@ function buildParticles(){const scan=document.createElement('canvas');scan.width
 function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
 function makeGrainSprite(){const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');const grad=g.createRadialGradient(11,9,1,16,17,15);grad.addColorStop(0,'#fffdf4');grad.addColorStop(.28,'#f2ecdc');grad.addColorStop(.68,'#d8d1c1');grad.addColorStop(1,'rgba(145,137,121,0)');g.fillStyle=grad;g.beginPath();g.arc(16,16,15,0,Math.PI*2);g.fill();return c}const grainSprite=makeGrainSprite();
 function drawMovingDust(t){background(ctx);const e=ease(t);for(const p of particles){const x=p.x+(p.tx-p.x)*e,y=p.y+(p.ty-p.y)*e-Math.sin(t*Math.PI)*H*(.018+p.seed*.045)+Math.sin(t*7+p.phase)*H*.002;const depth=.72+p.seed*.72,size=Math.max(.65,p.sz*depth*(.55+e*.6));ctx.globalAlpha=.92;ctx.drawImage(grainSprite,x-size,y-size,size*2,size*2);if(p.seed>.94){ctx.fillStyle='rgba(255,255,245,.78)';ctx.beginPath();ctx.arc(x-size*.22,y-size*.28,Math.max(.35,size*.12),0,Math.PI*2);ctx.fill()}}ctx.globalAlpha=1}
-function drawFinalLayer(){
-  background(lctx);
-  // Cada carreira é um pequeno monte contínuo: bordas irregulares, topo claro e sombra lateral.
-  const lanes=[.34,.50,.66],segments=180;
-  for(let lane=0;lane<3;lane++){
-    const cy=H*lanes[lane],upper=[],lower=[];
-    for(let j=0;j<=segments;j++){
-      const u=j/segments,x=W*(.035+u*.93);
-      const envelope=Math.pow(Math.max(0,Math.sin(Math.PI*u)),.48);
-      const wav=(rand(j*31+lane*701)-.5)*H*.003;
-      const width=H*(.004+envelope*(.010+rand(j*17+lane*97)*.009));
-      upper.push([x,cy-width+wav]);lower.push([x,cy+width+wav]);
-    }
-    lctx.beginPath();lctx.moveTo(...upper[0]);for(const p of upper.slice(1))lctx.lineTo(...p);
-    for(let j=lower.length-1;j>=0;j--)lctx.lineTo(...lower[j]);lctx.closePath();
-    const grad=lctx.createLinearGradient(0,cy-H*.03,0,cy+H*.03);
-    grad.addColorStop(0,'rgba(255,253,244,.97)');
-    grad.addColorStop(.25,'rgba(239,233,218,.98)');
-    grad.addColorStop(.62,'rgba(218,210,193,.98)');
-    grad.addColorStop(1,'rgba(126,119,105,.42)');
-    lctx.fillStyle=grad;lctx.shadowColor='rgba(0,0,0,.28)';lctx.shadowBlur=H*.008;lctx.shadowOffsetY=H*.003;lctx.fill();lctx.shadowBlur=0;lctx.shadowOffsetY=0;
-    // Linha de luz quebrada na crista, sem aparência de neve ou brilho plástico.
-    lctx.beginPath();for(let j=0;j<=segments;j++){const p=upper[j];if(j===0)lctx.moveTo(p[0],p[1]+H*.002);else lctx.lineTo(p[0],p[1]+H*.002)}
-    lctx.strokeStyle='rgba(255,255,245,.42)';lctx.lineWidth=Math.max(.7,H*.0015);lctx.stroke();
+function drawFinalLayer(){background(lctx)}
+function depositPowder(x,y,dx=0,dy=0){
+ const distance=Math.hypot(dx,dy),steps=Math.max(1,Math.ceil(distance/2.2));
+ for(let step=0;step<=steps;step++){
+  const t=step/steps,cx=x-dx*(1-t),cy=y-dy*(1-t),mound=H*.0065;
+  lctx.save();lctx.shadowColor='rgba(0,0,0,.2)';lctx.shadowBlur=H*.002;lctx.shadowOffsetY=H*.0015;
+  lctx.fillStyle='rgba(226,219,203,.2)';lctx.beginPath();lctx.ellipse(cx,cy,H*.006,mound*1.65,0,0,Math.PI*2);lctx.fill();lctx.restore();
+  for(let i=0;i<44;i++){
+   const seed=++grainId,a=rand(seed*7.13)*Math.PI*2;
+   const spread=(.12+Math.pow(rand(seed*9.71),1.55))*mound*(.45+rand(seed*4.2)*1.25);
+   const along=(rand(seed*3.7)-.5)*H*.009;
+   const gx=cx+Math.cos(a)*spread+along*(distance?dx/distance:0),gy=cy+Math.sin(a)*spread+along*(distance?dy/distance:0);
+   const r=.35+Math.pow(rand(seed*11.3),2.2)*1.5;
+   lctx.globalAlpha=.48+rand(seed*13.9)*.48;
+   lctx.fillStyle=['#f8f4e9','#eee8d9','#d9d1c0','#fffdf5'][Math.floor(rand(seed*17.1)*4)];
+   lctx.beginPath();lctx.ellipse(gx,gy,r*(.8+rand(seed*19.1)),r*(.5+rand(seed*23.1)),rand(seed*29.7),0,Math.PI*2);lctx.fill();
   }
-  // Grãos finíssimos e pequenos acúmulos dão textura de farinha de trigo.
-  for(let i=0;i<34000;i++){
-    const lane=i%3,u=rand(i*7.31+2),env=Math.pow(Math.max(0,Math.sin(Math.PI*u)),.48);
-    const cx=W*(.035+u*.93),cy=H*lanes[lane];
-    const spread=H*(.004+env*.021),x=cx+(rand(i*9.17+4)-.5)*W*.012;
-    const y=cy+(rand(i*11.7+8)-.5)*spread*2;
-    const z=rand(i*13.9+5),rx=.22+Math.pow(z,2.5)*1.35,ry=rx*(.45+rand(i*17.1+6)*.65);
-    lctx.globalAlpha=.28+rand(i*19.3)*.58;
-    lctx.fillStyle=rand(i*23.7)>.48?'#f4eedf':'#cfc7b6';
-    lctx.beginPath();lctx.ellipse(x,y,rx,ry,rand(i*29.1)*.7,0,Math.PI*2);lctx.fill();
-  }
-  // Pequenos grumos irregulares, misturados à farinha fina.
-  for(let i=0;i<850;i++){
-    const lane=i%3,u=rand(i*41+3),env=Math.pow(Math.max(0,Math.sin(Math.PI*u)),.5);
-    const x=W*(.035+u*.93)+(rand(i*43)-.5)*W*.01;
-    const y=H*lanes[lane]+(rand(i*47)-.5)*H*(.008+env*.025);
-    const r=H*(.0007+rand(i*53)*.0022);
-    lctx.globalAlpha=.45+rand(i*59)*.4;lctx.fillStyle='#e8e1d2';
-    lctx.beginPath();lctx.ellipse(x,y,r*1.8,r,rand(i*61),0,Math.PI*2);lctx.fill();
-  }
-  lctx.globalAlpha=1;
+ }
+ lctx.globalAlpha=1;renderLayer();mode.hidden=false;mode.textContent='ASPIRAR';
 }
 function renderLayer(){background(ctx);ctx.drawImage(layer,0,0,W,H)}
-function morph(){phase='morph';particles=buildParticles();const start=performance.now(),duration=1900;function frame(now){const t=Math.min(1,(now-start)/duration);drawMovingDust(t);if(t<1)raf=requestAnimationFrame(frame);else{phase='lines';renderLayer()}}raf=requestAnimationFrame(frame)}
-function erase(x,y){if(phase!=='lines'&&phase!=='wipe')return;phase='wipe';const radius=Math.max(34,Math.min(58,W*.045));lctx.save();lctx.globalCompositeOperation='destination-out';const g=lctx.createRadialGradient(x,y,1,x,y,radius);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.58,'rgba(0,0,0,.96)');g.addColorStop(1,'rgba(0,0,0,0)');lctx.fillStyle=g;lctx.beginPath();lctx.arc(x,y,radius,0,Math.PI*2);lctx.fill();lctx.restore();renderLayer();if(!layerHasPowder())phase='done'}
+function morph(){phase='lines';lctx.clearRect(0,0,layer.width,layer.height);background(lctx);renderLayer();mode.hidden=false;mode.textContent='ASPIRAR'}
+function erase(x,y){
+ if(phase!=='wipe')return;
+ const radius=Math.max(24,Math.min(48,W*.032));
+ lctx.save();lctx.globalCompositeOperation='destination-out';
+ const g=lctx.createRadialGradient(x,y,1,x,y,radius);
+ g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.62,'rgba(0,0,0,.95)');g.addColorStop(1,'rgba(0,0,0,0)');
+ lctx.fillStyle=g;lctx.beginPath();lctx.arc(x,y,radius,0,Math.PI*2);lctx.fill();lctx.restore();
+ renderLayer();if(!layerHasPowder()){phase='done';mode.textContent='RECOMEÇAR'}
+}
 function layerHasPowder(){const data=lctx.getImageData(0,0,layer.width,layer.height).data;let count=0;for(let i=3;i<data.length;i+=160)if(data[i]>20)count++;return count>4}
 function point(e){if(innerHeight>innerWidth)return{x:e.clientY,y:innerWidth-e.clientX};return{x:e.clientX,y:e.clientY}}
-async function down(e){e.preventDefault();if(!started){started=true;try{await screen.orientation?.lock?.('landscape')}catch(_){}}const p=point(e);if(phase==='intro'){morph();return}if(phase==='done'){reset();return}if(phase==='lines'||phase==='wipe'){drag=true;last=p;canvas.setPointerCapture?.(e.pointerId);erase(p.x,p.y)}}
-function move(e){if(!drag)return;const p=point(e);if(!last||Math.hypot(p.x-last.x,p.y-last.y)>2){erase(p.x,p.y);last=p}}
+async function down(e){
+ e.preventDefault();if(!started){started=true;try{await screen.orientation?.lock?.('landscape')}catch(_){}}
+ const p=point(e);if(phase==='intro')morph();if(phase==='done')return;
+ drag=true;last=p;canvas.setPointerCapture?.(e.pointerId);
+ if(phase==='lines')depositPowder(p.x,p.y);else if(phase==='wipe')erase(p.x,p.y);
+}
+function move(e){if(!drag)return;const p=point(e);if(!last){last=p;return}
+ if(phase==='lines')depositPowder(p.x,p.y,p.x-last.x,p.y-last.y);else if(phase==='wipe')erase(p.x,p.y);last=p}
 function up(){drag=false;last=null}
-function reset(){cancelAnimationFrame(raf);phase='intro';particles=[];lctx.clearRect(0,0,W,H);renderIntro()}
-canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointermove',move);canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);addEventListener('resize',resize);image.onload=()=>{rect=layout();renderIntro()};resize();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+function reset(){cancelAnimationFrame(raf);phase='intro';particles=[];grainId=0;mode.hidden=true;lctx.clearRect(0,0,layer.width,layer.height);renderIntro()}
+mode.addEventListener('click',()=>{if(phase==='lines'){phase='wipe';mode.textContent='DESENHE O PÓ'}else if(phase==='wipe'){phase='lines';mode.textContent='ASPIRAR'}else if(phase==='done')reset()});canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointermove',move);canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);addEventListener('resize',resize);image.onload=()=>{rect=layout();renderIntro()};resize();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 })();
 </script></body></html>
